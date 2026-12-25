@@ -21,3 +21,4 @@ services:
     image: php:8.5-fpm-alpine
     volumes:
       - ./src/details:/var/www/details
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/zz-app.ini:ro
