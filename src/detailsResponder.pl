@@ -12,9 +12,15 @@ print "Access-Control-Allow-Origin: *\n\n";
 
 sub selectEvent {
 	my $param = (CGI->new())->param('id');
+
+	unless (defined $param && $param =~ /\A[0-9]+\z/) {
+		print "{}";
+		exit;
+	}
+
 	my $db = shift;
-	my $stmt = $db->prepare("SELECT event.id, event.titel, event.anfang, event.ende, event.text, medien.link, medien.kurzbeschreibung, medien.thumbnailLink, medien.typ, medien.id FROM event LEFT JOIN medien ON medien.eventIDFS=event.id WHERE event.id=$param");
-	$stmt->execute() or die $stmt->err_str;
+	my $stmt = $db->prepare("SELECT event.id, event.titel, event.anfang, event.ende, event.text, medien.link, medien.kurzbeschreibung, medien.thumbnailLink, medien.typ, medien.id FROM event LEFT JOIN medien ON medien.eventIDFS=event.id WHERE event.id=?");
+	$stmt->execute($param) or die $stmt->err_str;
 
 	return $stmt;
 }
