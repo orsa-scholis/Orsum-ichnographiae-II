@@ -16,7 +16,7 @@ RUN apk add --no-cache \
 WORKDIR /var/www
 EXPOSE 80
 
-CMD ["/bin/sh", "-c", "spawn-fcgi -U nginx -s /run/fcgi.sock /usr/bin/fcgiwrap && exec nginx -g 'daemon off;'"]
+CMD ["/bin/sh", "-c", "spawn-fcgi -u nginx -g nginx -s /run/fcgi.sock /usr/bin/fcgiwrap && exec nginx -g 'daemon off;'"]
 
 COPY --link docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --link src /var/www
