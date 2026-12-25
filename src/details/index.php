@@ -4,38 +4,50 @@
     $audio = array();
     $parsed = null;
 
-    if (isset($_GET['id'])) {
-        $id = $_GET['id'];
-
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, "http://nginx/detailsResponder.pl?id=$id");
-        curl_setopt($ch, CURLOPT_HEADER, 0);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-
-        $content = curl_exec($ch);
-
-        $parsed = json_decode($content);
-        foreach ($parsed->medien as $key => $media) {
-            switch ($parsed->medien[$key]->typ) {
-                case 'youtube':
-                    array_push($yt, $media);
-                    break;
-
-                case 'bild':
-                    array_push($bild, $media);
-                    break;
-
-                case 'audio':
-                    array_push($audio, $media);
-                    break;
-
-                default:
-                    break;
-            }
-        }
-
-        $jahr = explode("-", $parsed->anfang)[0];
+    $id = $_GET['id'] ?? null;
+    if (!is_string($id) || !ctype_digit($id)) {
+        http_response_code(404);
+        exit('Ereignis nicht gefunden');
     }
+
+    $ch = curl_init();
+    curl_setopt($ch, CURLOPT_URL, "http://nginx/detailsResponder.pl?id=$id");
+    curl_setopt($ch, CURLOPT_HEADER, 0);
+    curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
+
+    $content = curl_exec($ch);
+
+    $parsed = is_string($content) ? json_decode($content) : null;
+    if ($parsed === null) {
+        error_log("detailsResponder.pl returned no valid JSON for event $id");
+        http_response_code(502);
+        exit('Ereignis konnte nicht geladen werden');
+    }
+    if (!isset($parsed->id)) {
+        http_response_code(404);
+        exit('Ereignis nicht gefunden');
+    }
+
+    foreach ($parsed->medien as $key => $media) {
+        switch ($parsed->medien[$key]->typ) {
+            case 'youtube':
+                array_push($yt, $media);
+                break;
+
+            case 'bild':
+                array_push($bild, $media);
+                break;
+
+            case 'audio':
+                array_push($audio, $media);
+                break;
+
+            default:
+                break;
+        }
+    }
+
+    $jahr = explode("-", $parsed->anfang)[0];
 
     $hasImages = !empty($bild);
     $hasVideos = !empty($yt);
