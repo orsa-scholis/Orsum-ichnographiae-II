@@ -126,7 +126,7 @@
         </div>
         <?php endif; ?>
 
-        <script src="http://code.jquery.com/jquery-2.1.3.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.8.0.min.js" integrity="sha384-y+mmtWM/UTOfSHNDviSCB4KK3sjOB+d26CdhTfXdfo+iil53SyrMmplvPuHHGfaD" crossorigin="anonymous"></script>
         <script src="src/js/lightbox.js"></script>
     </body>
 </html>
