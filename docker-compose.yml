@@ -1,5 +1,3 @@
-version: '3.1'
-
 services:
   nginx:
     build:
@@ -12,18 +10,14 @@ services:
 
   mariaDB:
     image: mariadb:latest
-    ports:
-      - "3306:3306"
     depends_on:
       - nginx
     environment:
-      - MYSQL_ROOT_PASSWORD=654321
+      - MARIADB_RANDOM_ROOT_PASSWORD=1
     volumes:
       - ./db:/docker-entrypoint-initdb.d
 
   php:
-    image: php:7-fpm-alpine
+    image: php:8.5-fpm-alpine
     volumes:
       - ./src/details:/var/www/details
-    ports:
-      - "9000:9000"

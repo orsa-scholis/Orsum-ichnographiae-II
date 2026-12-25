@@ -2,6 +2,7 @@
     $yt = array();
     $bild = array();
     $audio = array();
+    $parsed = null;
 
     if (isset($_GET['id'])) {
         $id = $_GET['id'];
@@ -12,7 +13,6 @@
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 
         $content = curl_exec($ch);
-        curl_close($ch);
 
         $parsed = json_decode($content);
         foreach ($parsed->medien as $key => $media) {
@@ -48,20 +48,19 @@
     $displaySwitchContainer = $hasImages || $hasAudios || $hasVideos;
 
     $anfang = null;
-    if ($parsed->anfang != null) {
+    if ($parsed?->anfang != null) {
         $anfang = strtotime($parsed->anfang);
         $anfang = date("d. F Y");
     }
 
     $ende = null;
-    if ($parsed->ende != null) {
+    if ($parsed?->ende != null) {
         $ende = strtotime($parsed->ende);
         $ende = date("d. F Y");
         $ende = $ende == $anfang ? null : $ende;
     }
 
-    $text = preg_replace("/\\n/", '<br />', $parsed->text);
-    echo($test);
+    $text = preg_replace("/\\n/", '<br />', $parsed?->text ?? '');
 ?>
 
 <!DOCTYPE html>
